@@ -7,7 +7,7 @@
   var W = 340, H = 420, COLS = 3, ROWS = 3;
 
   /* Calm mode (the Gold "calm-down game"): ?calm=1 turns it on for this visit.
-     Slower pests, longer windows, more lives, fewer snakes, soft generated music.
+     Slower pests, longer windows, more lives, fewer snakes, calm classical piano (public domain).
      The default game (no param) is unchanged. */
   var CALM = /[?&]calm=1(&|$)/.test(location.search);
   var TUNE = CALM
@@ -422,7 +422,7 @@
       syncMusic();
     }
     overlayTitle.textContent = "Calm barn watch";
-    overlayMsg.textContent = "Slow and gentle. Soft music plays. Tap a mouse or snake when it peeks out of the hay. No rush; you have " + TUNE.lives + " lives.";
+    overlayMsg.textContent = "Slow and gentle. Calm classical piano plays. Tap a mouse or snake when it peeks out of the hay. No rush; you have " + TUNE.lives + " lives.";
     startBtn.textContent = "Start calm watch";
     if (hintEl) hintEl.textContent = "Take a slow breath. Tap a pest when it peeks up.";
   }

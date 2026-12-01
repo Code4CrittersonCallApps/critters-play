@@ -1,5 +1,6 @@
-/* Calm Audio: a gentle, generated ambient loop (Web Audio, no files, no licensing).
-   Soft sine pads drift through four slow chords, with an occasional pentatonic chime.
+/* Calm Audio: calm classical piano (public-domain / CC0 recordings from Musopen via Wikimedia Commons,
+   see assets/music/CREDITS.txt): Satie Gymnopedie No. 1, then Chopin Nocturne Op. 55 No. 1, on a loop.
+   If the files can't load, it falls back to a soft generated ambient loop (Web Audio).
    Starts only after a tap (browser rule). Usage: CalmAudio.start(), .stop(), .toggle(), .isOn() */
 (function (global) {
   var ctx = null, master = null, timer = null, on = false, step = 0;
@@ -54,8 +55,41 @@
     step += 1;
   }
 
+  /* ---- real classical recordings (preferred) ---- */
+  var TRACKS = ["assets/music/satie.mp3", "assets/music/chopin.mp3"];
+  var el = null, ti = 0, fileOn = false, fileFailed = false, fadeT = null;
+  function fadeTo(v, ms, done) {
+    clearInterval(fadeT);
+    var from = el.volume, t0 = Date.now();
+    fadeT = setInterval(function () {
+      var k = Math.min(1, (Date.now() - t0) / ms);
+      el.volume = Math.max(0, Math.min(1, from + (v - from) * k));
+      if (k >= 1) { clearInterval(fadeT); if (done) done(); }
+    }, 50);
+  }
+  function startFile() {
+    if (fileFailed || typeof Audio === "undefined") return false;
+    if (!el) {
+      el = new Audio();
+      el.preload = "auto";
+      el.addEventListener("ended", function () { ti = (ti + 1) % TRACKS.length; el.src = TRACKS[ti]; el.play(); });
+      el.addEventListener("error", function () {
+        if (fileOn) { fileFailed = true; fileOn = false; on = false; start(); }
+        else { fileFailed = true; }
+      });
+      el.src = TRACKS[ti];
+    }
+    el.volume = 0;
+    var pr = el.play();
+    if (pr && pr.catch) pr.catch(function () { fileFailed = true; fileOn = false; on = false; start(); });
+    fileOn = true; on = true;
+    fadeTo(0.55, 2000);
+    return true;
+  }
+
   function start() {
     if (on) return true;
+    if (startFile()) return true;
     if (!ensure()) return false;
     if (ctx.state === "suspended" && ctx.resume) ctx.resume();
     on = true;
@@ -70,6 +104,7 @@
   function stop() {
     if (!on) return;
     on = false;
+    if (fileOn && el) { fileOn = false; fadeTo(0, 1000, function () { el.pause(); }); return; }
     clearInterval(timer);
     timer = null;
     if (ctx) {
